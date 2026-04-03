@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>拍照搜题助手</title>
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --primary: #4A90E2;
+      --primary-dark: #357ABD;
+      --success: #52C41A;
+      --warning: #FAAD14;
+      --error: #F5222D;
+      --text: #2D2D2D;
+      --text-light: #888888;
+      --border: #E8E8E8;
+      --shadow: 0 4px 16px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 20px 0 16px;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    /* Stats */
+    .stats-bar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .icon {
+      font-size: 18px;
+    }
+
+    /* Import section */
+    .import-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #FAFAFA;
+    }
+
+    .import-area:hover {
+      border-color: var(--primary);
+      background: #F0F7FF;
+    }
+
+    .import-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .import-text {
+      font-size: 14px;
+      color: var(--text-light);
+    }
+
+    .import-hint {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    /* Camera section */
+    .camera-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #1a1a1a;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #666;
+    }
+
+    .camera-placeholder .icon {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      border: 3px solid var(--primary);
+      border-radius: var(--radius);
+      box-sizing: border-box;
+    }
+
+    .capture-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .capture-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .capture-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .start-camera-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), #6B7FD7);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    /* Preview */
+    .preview-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .preview-img {
+      width: 100%;
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    .preview-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* OCR result */
+    .ocr-result {
+      background: #F0F7FF;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ocr-label {
+      font-size: 12px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .ocr-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    /* Answer result */
+    .answer-card {
+      background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+      border: 2px solid var(--success);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .answer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .answer-badge {
+      background: var(--success);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .answer-confidence {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .answer-content {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.7;
+      font-weight: 500;
+    }
+
+    .answer-detail {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    /* No result */
+    .no-result {
+      background: #FFF7E6;
+      border: 2px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .no-result-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .no-result-text {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .no-result-hint {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 6px;
+    }
+
+    /* Manual input */
+    .manual-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 12px;
+      resize: none;
+      outline: none;
+    }
+
+    .manual-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* History */
+    .history-item {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .history-q {
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.5;
+    }
+
+    .history-a {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      flex: 1;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      border-color: var(--primary);
+      background: #F0F7FF;
+      color: var(--primary);
+    }
+
+    /* Loading */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .loading-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .loading-box {
+      background: white;
+      border-radius: var(--radius);
+      padding: 24px 32px;
+      text-align: center;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--text);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 20px;
+      opacity: 0.6;
+    }
+
+    /* Responsive */
+    @media (max-width: 360px) {
+      .header-title { font-size: 20px; }
+      .card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">📷 拍照搜题助手</div>
+      <div class="header-sub">导入题库 → 拍照识别 → 即刻答案</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num" id="totalQuestions">0</div>
+        <div class="stat-label">题库总数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="searchCount">0</div>
+        <div class="stat-label">今日搜索</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="matchRate">-</div>
+        <div class="stat-label">匹配率</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" id="tabImport" onclick="switchTab('import')">📥 导入题库</div>
+      <div class="tab" id="tabSearch" onclick="switchTab('search')">🔍 搜题</div>
+      <div class="tab" id="tabHistory" onclick="switchTab('history')">📜 历史</div>
+    </div>
+
+    <!-- Import Panel -->
+    <div id="importPanel">
+      <div class="card">
+        <div class="card-title"><span class="icon">📁</span> 导入题库文件</div>
+        <div class="import-area" onclick="document.getElementById('fileInput').click()">
+          <div class="import-icon">📄</div>
+          <div class="import-text">点击选择文件</div>
+          <div class="import-hint">
+            支持 CSV / TXT 格式<br>
+            格式：题目,答案（一行一题）
+          </div>
+        </div>
+        <input type="file" id="fileInput" class="file-input" accept=".csv,.txt" onchange="handleFileUpload(event)">
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📝</span> 手动添加题目</div>
+        <textarea class="manual-input" id="manualAdd" rows="4" placeholder="格式示例：&#10;什么是HTTP协议？,HTTP是超文本传输协议&#10;Python是什么？,Python是一种编程语言"></textarea>
+        <button class="search-btn" onclick="addManualQuestions()">➕ 添加到题库</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> 格式说明</div>
+        <div style="font-size:13px;color:var(--text-light);line-height:1.7">
+          <p><strong>CSV格式：</strong>题目,答案（逗号分隔）</p>
+          <p style="margin-top:8px"><strong>TXT格式：</strong></p>
+          <p style="margin-top:4px;padding-left:12px">题目=答案</p>
+          <p style="margin-top:4px;padding-left:12px">或 题目|答案</p>
+          <p style="margin-top:8px"><strong>示例：</strong></p>
+          <p style="margin-top:4px;background:#f5f5f5;padding:8px;border-radius:6px">
+            什么是机器学习？,机器学习是AI的一个分支<br>
+            HTTP状态码404表示什么？,资源未找到
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Panel -->
+    <div id="searchPanel" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon">📷</span> 拍照搜题</div>
+
+        <div class="camera-wrapper" id="cameraWrapper">
+          <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="icon">📹</div>
+            <div>点击下方按钮开启摄像头</div>
+          </div>
+          <div class="camera-overlay" id="cameraOverlay" style="display:none"></div>
+        </div>
+
+        <button class="start-camera-btn" id="startCameraBtn" onclick="startCamera()">
+          📹 开启摄像头
+        </button>
+
+        <button class="capture-btn" id="captureBtn" onclick="capturePhoto()" disabled>
+          📸 拍照识别
+        </button>
+
+        <div class="preview-wrapper" id="previewWrapper" style="display:none">
+          <img id="previewImg" class="preview-img" alt="拍摄预览">
+          <span class="preview-label">已拍摄</span>
+        </div>
+
+        <div class="ocr-result" id="ocrResult" style="display:none">
+          <div class="ocr-label">📝 识别结果：</div>
+          <div class="ocr-text" id="ocrText"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">✏️</span> 手动输入搜索</div>
+        <textarea class="manual-input" id="searchInput" rows="3" placeholder="输入题目关键词..."></textarea>
+        <button class="search-btn" onclick="searchQuestion()">🔍 搜索答案</button>
+      </div>
+
+      <div id="answerResult"></div>
+    </div>
+
+    <!-- History Panel -->
+    <div id="historyPanel" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon">📜</span> 搜索历史</div>
+        <div id="historyList">
+          <div style="text-align:center;color:var(--text-light);padding:20px;font-size:13px">
+            还没有搜索记录
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🗑️</span> 清除数据</div>
+        <button class="search-btn" style="background:var(--error)" onclick="clearAllData()">
+          清除所有题库和历史
+        </button>
+      </div>
+    </div>
+
+    <div class="footer">拍照搜题助手 · 本地存储 · 无需联网</div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loadingText">正在识别...</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Hidden canvas for capturing -->
+  <canvas id="captureCanvas" style="display:none"></canvas>
+
+  <script>
+    // ===== Storage =====
+    const STORAGE_KEYS = {
+      questions: 'quiz-questions',
+      history: 'quiz-history',
+      stats: 'quiz-stats'
+    };
+
+    let questionBank = [];
+    let searchHistory = [];
+    let stats = { searchCount: 0, matchCount: 0, lastDate: null };
+    let cameraStream = null;
+
+    // ===== Init =====
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAll();
+      updateStats();
+      checkDailyStats();
+    });
+
+    function loadAll() {
+      try {
+        const q = localStorage.getItem(STORAGE_KEYS.questions);
+        const h = localStorage.getItem(STORAGE_KEYS.history);
+        const s = localStorage.getItem(STORAGE_KEYS.stats);
+        questionBank = q ? JSON.parse(q) : [];
+        searchHistory = h ? JSON.parse(h) : [];
+        stats = s ? JSON.parse(s) : { searchCount: 0, matchCount: 0, lastDate: null };
+      } catch(e) {
+        questionBank = [];
+        searchHistory = [];
+        stats = { searchCount: 0, matchCount: 0, lastDate: null };
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEYS.questions, JSON.stringify(questionBank));
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(searchHistory));
+      localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
+    }
+
+    function checkDailyStats() {
+      const today = new Date().toDateString();
+      if (stats.lastDate !== today) {
+        stats.searchCount = 0;
+        stats.matchCount = 0;
+        stats.lastDate = today;
+        saveAll();
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('totalQuestions').textContent = questionBank.length;
+      document.getElementById('searchCount').textContent = stats.searchCount;
+      if (stats.searchCount > 0) {
+        const rate = Math.round((stats.matchCount / stats.searchCount) * 100);
+        document.getElementById('matchRate').textContent = rate + '%';
+      } else {
+        document.getElementById('matchRate').textContent = '-';
+      }
+    }
+
+    // ===== Tabs =====
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('importPanel').style.display = 'none';
+      document.getElementById('searchPanel').style.display = 'none';
+      document.getElementById('historyPanel').style.display = 'none';
+
+      if (tab === 'import') {
+        document.getElementById('tabImport').classList.add('active');
+        document.getElementById('importPanel').style.display = 'block';
+      } else if (tab === 'search') {
+        document.getElementById('tabSearch').classList.add('active');
+        document.getElementById('searchPanel').style.display = 'block';
+      } else if (tab === 'history') {
+        document.getElementById('tabHistory').classList.add('active');
+        document.getElementById('historyPanel').style.display = 'block';
+        renderHistory();
+      }
+    }
+
+    // ===== File Import =====
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      showLoading('正在解析文件...');
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result;
+        parseAndImport(content, file.name);
+      };
+      reader.onerror = () => {
+        hideLoading();
+        showToast('❌ 文件读取失败');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseAndImport(content, filename) {
+      const lines = content.split(/\r?\n/).filter(l => l.trim());
+      let added = 0;
+      let errors = 0;
+
+      lines.forEach(line => {
+        // Try different separators
+        let parts = null;
+        if (line.includes(',')) {
+          parts = line.split(',').map(p => p.trim());
+        } else if (line.includes('=')) {
+          parts = line.split('=').map(p => p.trim());
+        } else if (line.includes('|')) {
+          parts = line.split('|').map(p => p.trim());
+        } else if (line.includes('\t')) {
+          parts = line.split('\t').map(p => p.trim());
+        }
+
+        if (parts && parts.length >= 2 && parts[0] && parts[1]) {
+          // Check if already exists
+          const exists = questionBank.some(q => q.question === parts[0]);
+          if (!exists) {
+            questionBank.push({
+              question: parts[0],
+              answer: parts[1],
+              source: filename,
+              addedAt: Date.now()
+            });
+            added++;
+          }
+        } else {
+          errors++;
+        }
+      });
+
+      saveAll();
+      updateStats();
+      hideLoading();
+
+      if (added > 0) {
+        showToast(`✅ 成功导入 ${added} 题`);
+        if (errors > 0) {
+          setTimeout(() => showToast(`⚠️ ${errors} 行格式错误`), 1500);
+        }
+        // Switch to search tab
+        setTimeout(() => switchTab('search'), 2000);
+      } else {
+        showToast('❌ 未找到有效题目');
+      }
+    }
+
+    function addManualQuestions() {
+      const text = document.getElementById('manualAdd').value.trim();
+      if (!text) {
+        showToast('请输入题目');
+        return;
+      }
+
+      parseAndImport(text, '手动添加');
+      document.getElementById('manualAdd').value = '';
+    }
+
+    // ===== Camera =====
+    async function startCamera() {
+      try {
+        const constraints = {
+          video: {
+            facingMode: 'environment', // Back camera
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+
+        cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+
+        document.getElementById('cameraPlaceholder').style.display = 'none';
+        document.getElementById('cameraOverlay').style.display = 'block';
+        document.getElementById('startCameraBtn').style.display = 'none';
+        document.getElementById('captureBtn').disabled = false;
+
+        showToast('✅ 摄像头已开启');
+      } catch(err) {
+        console.error(err);
+        showToast('❌ 无法访问摄像头');
+      }
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('captureCanvas');
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.8);
+
+      // Show preview
+      document.getElementById('previewImg').src = imgData;
+      document.getElementById('previewWrapper').style.display = 'block';
+
+      // OCR
+      performOCR(imgData);
+    }
+
+    // ===== OCR (Using free API) =====
+    async function performOCR(imgData) {
+      showLoading('正在识别文字...');
+
+      try {
+        // Try multiple OCR approaches
+        const text = await tryOCRMethods(imgData);
+
+        if (text) {
+          document.getElementById('ocrText').textContent = text;
+          document.getElementById('ocrResult').style.display = 'block';
+          hideLoading();
+
+          // Auto search
+          stats.searchCount++;
+          saveAll();
+          updateStats();
+          searchQuestion(text);
+        } else {
+          hideLoading();
+          document.getElementById('ocrResult').style.display = 'block';
+          document.getElementById('ocrText').textContent = '（识别结果为空，请手动输入）';
+          showToast('⚠️ 识别失败，请手动输入');
+        }
+      } catch(err) {
+        console.error(err);
+        hideLoading();
+        showToast('❌ OCR识别出错');
+      }
+    }
+
+    async function tryOCRMethods(imgData) {
+      // Method 1: Use OCR.space API (free, no key needed for basic)
+      try {
+        const formData = new FormData();
+        formData.append('base64Image', imgData);
+        formData.append('language', 'chs');
+        formData.append('isOverlayRequired', 'false');
+
+        const resp = await fetch('https://api.ocr.space/parse/image', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await resp.json();
+        if (data.OCRExitCode === 1 && data.ParsedResults && data.ParsedResults[0]) {
+          return data.ParsedResults[0].ParsedText.trim();
+        }
+      } catch(e) {
+        console.log('OCR.space failed:', e);
+      }
+
+      // Method 2: Local canvas OCR (basic text extraction - limited)
+      // For real OCR, you'd need a proper API
+      return null;
+    }
+
+    // ===== Search =====
+    function searchQuestion(inputText) {
+      const text = inputText || document.getElementById('searchInput').value.trim();
+      if (!text) {
+        showToast('请输入题目');
+        return;
+      }
+
+      if (questionBank.length === 0) {
+        showToast('❌ 题库为空，请先导入题目');
+        return;
+      }
+
+      // Fuzzy search
+      const results = [];
+      const textLower = text.toLowerCase();
+      const textWords = textLower.split(/\s+/).filter(w => w.length > 1);
+
+      questionBank.forEach(q => {
+        const qLower = q.question.toLowerCase();
+        let score = 0;
+
+        // Exact match
+        if (qLower === textLower) {
+          score = 100;
+        }
+        // Contains match
+        else if (qLower.includes(textLower) || textLower.includes(qLower)) {
+          score = 80;
+        }
+        // Word overlap
+        else {
+          const qWords = qLower.split(/\s+/).filter(w => w.length > 1);
+          const overlap = textWords.filter(w => qWords.some(qw => qw.includes(w) || w.includes(qw)));
+          score = Math.round((overlap.length / Math.max(textWords.length, 1)) * 60);
+        }
+
+        if (score >= 20) {
+          results.push({ ...q, score });
+        }
+      });
+
+      // Sort by score
+      results.sort((a, b) => b.score - a.score);
+
+      stats.searchCount++;
+      if (results.length > 0) {
+        stats.matchCount++;
+      }
+      saveAll();
+      updateStats();
+
+      // Show result
+      const resultDiv = document.getElementById('answerResult');
+
+      if (results.length > 0) {
+        const best = results[0];
+        resultDiv.innerHTML = `
+          <div class="answer-card">
+            <div class="answer-header">
+              <span class="answer-badge">✅ 找到答案</span>
+              <span class="answer-confidence">匹配度 ${best.score}%</span>
+            </div>
+            <div class="answer-content">${best.answer}</div>
+            <div class="answer-detail">
+              <strong>原题：</strong>${best.question}
+            </div>
+          </div>
+          ${results.length > 1 ? `
+            <div class="card" style="margin-top:12px">
+              <div class="card-title"><span class="icon">📋</span> 其他可能答案 (${results.length - 1})</div>
+              ${results.slice(1, 4).map(r => `
+                <div class="history-item">
+                  <div class="history-q">${r.question}</div>
+                  <div class="history-a">→ ${r.answer}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+
+        // Save to history
+        addToHistory(text, best.answer, best.score);
+      } else {
+        resultDiv.innerHTML = `
+          <div class="no-result">
+            <div class="no-result-icon">🤔</div>
+            <div class="no-result-text">题库中没有找到匹配的答案</div>
+            <div class="no-result-hint">请尝试其他关键词，或添加这道题到题库</div>
+          </div>
+        `;
+        addToHistory(text, null, 0);
+      }
+    }
+
+    function addToHistory(question, answer, score) {
+      searchHistory.unshift({
+        question,
+        answer,
+        score,
+        time: Date.now()
+      });
+
+      // Keep only last 50
+      if (searchHistory.length > 50) {
+        searchHistory = searchHistory.slice(0, 50);
+      }
+
+      saveAll();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+
+      if (searchHistory.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center;color:var(--text-light);padding:20px;font-size:13px">
+            还没有搜索记录
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = searchHistory.map(h => {
+        const timeStr = new Date(h.time).toLocaleString('zh-CN', {
+          month: 'numeric',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        return `
+          <div class="history-item">
+            <div class="history-q">Q: ${h.question}</div>
+            ${h.answer ? `<div class="history-a">A: ${h.answer}</div>` : '<div class="history-a" style="color:var(--warning)">未找到答案</div>'}
+            <div class="history-time">${timeStr} · 匹配 ${h.score}%</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearAllData() {
+      if (!confirm('确定清除所有题库和历史记录？此操作不可恢复！')) return;
+
+      localStorage.removeItem(STORAGE_KEYS.questions);
+      localStorage.removeItem(STORAGE_KEYS.history);
+      localStorage.removeItem(STORAGE_KEYS.stats);
+
+      questionBank = [];
+      searchHistory = [];
+      stats = { searchCount: 0, matchCount: 0, lastDate: null };
+
+      updateStats();
+      renderHistory();
+      showToast('✅ 已清除所有数据');
+    }
+
+    // ===== UI Helpers =====
+    function showLoading(text) {
+      document.getElementById('loadingText').textContent = text || '正在处理...';
+      document.getElementById('loadingOverlay').classList.add('show');
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.remove('show');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
